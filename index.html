@@ -74,7 +74,7 @@
     }
     .overlay[hidden] { display: none; }
     .card {
-      width: min(390px, 100%);
+      width: min(520px, 100%);
       padding: 25px 27px 23px;
       border: 1px solid #ffffffb8;
       border-radius: 23px;
@@ -85,6 +85,28 @@
     .mascot { margin: 0 0 5px; font-size: 2.7rem; }
     .card h2 { margin: 0; font-size: 1.55rem; letter-spacing: -.04em; }
     .card p { margin: 9px 0 18px; color: #647068; line-height: 1.55; }
+    .customizer[hidden], .result[hidden] { display: none; }
+    .preview {
+      display: block;
+      width: 140px;
+      height: 110px;
+      margin: 0 auto 5px;
+    }
+    .choice-group { margin: 15px 0; }
+    .choice-group p { margin: 0 0 8px; color: var(--ink); font-size: .83rem; font-weight: 800; }
+    .choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+    .choice {
+      min-height: 38px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      color: var(--ink);
+      background: #fff;
+      box-shadow: none;
+      font-size: .82rem;
+    }
+    .choice:hover { color: var(--ink); background: #f3f6ed; }
+    .choice[aria-pressed="true"] { border-color: var(--green); background: #eaf2e9; box-shadow: inset 0 0 0 1px var(--green); }
     button {
       min-height: 47px;
       padding: 0 23px;
@@ -130,8 +152,10 @@
       .stats { width: 100%; }
       .stat { flex: 1; }
       .stage { border-width: 4px; border-radius: 18px; }
+      .overlay { align-items: start; overflow-y: auto; padding: 10px; }
       .help { align-items: start; flex-direction: column; gap: 5px; }
-      .card { padding: 20px; }
+      .card { padding: 20px 14px; }
+      .choice { padding: 0 9px; }
     }
   </style>
 </head>
@@ -153,10 +177,36 @@
       <canvas id="field" width="960" height="540" aria-label="Déplace le chat pour attraper les souris"></canvas>
       <div class="overlay" id="overlay">
         <div class="card" role="dialog" aria-labelledby="message-title" aria-describedby="message-body">
-          <p class="mascot" aria-hidden="true">🐈‍⬛</p>
-          <h2 id="message-title">Prêt à jouer ?</h2>
-          <p id="message-body">Tu as 45 secondes pour attraper un maximum de souris. À toi de jouer !</p>
-          <button id="start" type="button">C'est parti !</button>
+          <div class="customizer" id="customizer">
+            <canvas class="preview" id="preview" width="280" height="220" aria-label="Aperçu du chat choisi"></canvas>
+            <h2 id="message-title">Choisis ton chat</h2>
+            <p id="message-body">Personnalise-le avant de partir à la chasse aux souris !</p>
+            <div class="choice-group">
+              <p>Couleur du pelage</p>
+              <div class="choices" id="coat-choices" role="group" aria-label="Couleur du pelage">
+                <button class="choice" type="button" data-coat="black" aria-pressed="true">Noir</button>
+                <button class="choice" type="button" data-coat="ginger" aria-pressed="false">Roux</button>
+                <button class="choice" type="button" data-coat="gray" aria-pressed="false">Gris</button>
+                <button class="choice" type="button" data-coat="cream" aria-pressed="false">Crème</button>
+              </div>
+            </div>
+            <div class="choice-group">
+              <p>Accessoire</p>
+              <div class="choices" id="accessory-choices" role="group" aria-label="Accessoire">
+                <button class="choice" type="button" data-accessory="none" aria-pressed="true">Aucun</button>
+                <button class="choice" type="button" data-accessory="collar" aria-pressed="false">Collier bleu</button>
+                <button class="choice" type="button" data-accessory="bow" aria-pressed="false">Nœud rouge</button>
+                <button class="choice" type="button" data-accessory="flower" aria-pressed="false">Fleur</button>
+              </div>
+            </div>
+            <button id="start" type="button">Jouer avec ce chat</button>
+          </div>
+          <div class="result" id="result" hidden>
+            <p class="mascot" aria-hidden="true">🐾</p>
+            <h2 id="result-title">Partie terminée</h2>
+            <p id="result-message"></p>
+            <button id="customize-again" type="button">Choisir mon chat</button>
+          </div>
         </div>
       </div>
     </section>
@@ -176,16 +226,41 @@
       const title = document.querySelector('#message-title');
       const message = document.querySelector('#message-body');
       const startButton = document.querySelector('#start');
+      const customizer = document.querySelector('#customizer');
+      const resultPanel = document.querySelector('#result');
+      const resultTitle = document.querySelector('#result-title');
+      const resultMessage = document.querySelector('#result-message');
+      const preview = document.querySelector('#preview');
+      const previewContext = preview.getContext('2d');
+      const customizeAgainButton = document.querySelector('#customize-again');
       const width = canvas.width;
       const height = canvas.height;
       const keys = new Set();
       const cat = { x: width / 2, y: height / 2, size: 78, speed: 265 };
+      const coats = {
+        black: { name: 'Noir', color: '#292831', marking: '#454550' },
+        ginger: { name: 'Roux', color: '#d88442', marking: '#f0b76d' },
+        gray: { name: 'Gris', color: '#92979d', marking: '#c4c9cc' },
+        cream: { name: 'Crème', color: '#ead6ac', marking: '#fff0d0' }
+      };
+      const accessories = {
+        none: { name: 'Aucun' },
+        collar: { name: 'Collier bleu', color: '#4b9ed0' },
+        bow: { name: 'Nœud rouge', color: '#e65d64' },
+        flower: { name: 'Fleur', color: '#e77aaa' }
+      };
+      let selectedCoat = 'black';
+      let selectedAccessory = 'none';
       const mice = [];
       const holes = [
         { x: 72, y: 78, rx: 31, ry: 21 },
         { x: 888, y: 82, rx: 31, ry: 21 },
         { x: 76, y: 462, rx: 31, ry: 21 },
-        { x: 884, y: 454, rx: 31, ry: 21 }
+        { x: 884, y: 454, rx: 31, ry: 21 },
+        { x: 292, y: 95, rx: 28, ry: 19 },
+        { x: 665, y: 105, rx: 28, ry: 19 },
+        { x: 305, y: 445, rx: 28, ry: 19 },
+        { x: 660, y: 455, rx: 28, ry: 19 }
       ];
       const flowers = [
         { x: 150, y: 65, color: '#fff3d4' }, { x: 285, y: 125, color: '#f5a6a6' },
@@ -204,6 +279,113 @@
       let pointer = null;
       let lastFrame = 0;
       bestLabel.textContent = best;
+
+      function drawCat(target, x, y, size, flipped = false) {
+        const coat = coats[selectedCoat];
+        target.save();
+        target.translate(x, y);
+        if (flipped) target.scale(-1, 1);
+        target.lineCap = 'round';
+
+        target.strokeStyle = coat.color;
+        target.lineWidth = size * .12;
+        target.beginPath();
+        target.moveTo(-size * .24, size * .18);
+        target.bezierCurveTo(-size * .55, size * .28, -size * .54, -size * .12, -size * .34, -size * .17);
+        target.stroke();
+
+        target.fillStyle = coat.color;
+        target.beginPath();
+        target.ellipse(0, size * .17, size * .37, size * .27, 0, 0, Math.PI * 2);
+        target.fill();
+        target.beginPath();
+        target.arc(size * .17, -size * .08, size * .29, 0, Math.PI * 2);
+        target.fill();
+
+        target.beginPath();
+        target.moveTo(-size * .08, -size * .27);
+        target.lineTo(-size * .02, -size * .54);
+        target.lineTo(size * .12, -size * .29);
+        target.closePath();
+        target.moveTo(size * .2, -size * .29);
+        target.lineTo(size * .38, -size * .51);
+        target.lineTo(size * .43, -size * .16);
+        target.closePath();
+        target.fill();
+
+        target.fillStyle = coat.marking;
+        target.beginPath();
+        target.moveTo(-size * .015, -size * .32);
+        target.lineTo(size * .005, -size * .47);
+        target.lineTo(size * .08, -size * .31);
+        target.closePath();
+        target.moveTo(size * .26, -size * .3);
+        target.lineTo(size * .36, -size * .43);
+        target.lineTo(size * .38, -size * .22);
+        target.closePath();
+        target.fill();
+
+        target.fillStyle = '#f4e3bf';
+        target.beginPath();
+        target.ellipse(size * .33, size * .01, size * .14, size * .09, 0, 0, Math.PI * 2);
+        target.fill();
+        target.fillStyle = '#94d6a2';
+        target.beginPath();
+        target.ellipse(size * .24, -size * .11, size * .025, size * .045, 0, 0, Math.PI * 2);
+        target.ellipse(size * .39, -size * .11, size * .025, size * .045, 0, 0, Math.PI * 2);
+        target.fill();
+        target.fillStyle = '#30272a';
+        target.beginPath();
+        target.arc(size * .34, size * .005, size * .022, 0, Math.PI * 2);
+        target.fill();
+
+        if (selectedAccessory === 'collar') {
+          target.strokeStyle = accessories.collar.color;
+          target.lineWidth = size * .08;
+          target.beginPath();
+          target.arc(size * .12, size * .08, size * .22, .15, Math.PI - .15);
+          target.stroke();
+        } else if (selectedAccessory === 'bow') {
+          target.fillStyle = accessories.bow.color;
+          target.beginPath();
+          target.moveTo(size * .38, -size * .29);
+          target.lineTo(size * .51, -size * .38);
+          target.lineTo(size * .49, -size * .23);
+          target.closePath();
+          target.moveTo(size * .38, -size * .29);
+          target.lineTo(size * .27, -size * .39);
+          target.lineTo(size * .28, -size * .23);
+          target.closePath();
+          target.fill();
+        } else if (selectedAccessory === 'flower') {
+          target.fillStyle = accessories.flower.color;
+          for (let petal = 0; petal < 5; petal++) {
+            const angle = petal * Math.PI * 2 / 5;
+            target.beginPath();
+            target.arc(size * .34 + Math.cos(angle) * size * .07, -size * .37 + Math.sin(angle) * size * .07, size * .055, 0, Math.PI * 2);
+            target.fill();
+          }
+          target.fillStyle = '#f2cc59';
+          target.beginPath();
+          target.arc(size * .34, -size * .37, size * .035, 0, Math.PI * 2);
+          target.fill();
+        }
+        target.restore();
+      }
+
+      function updatePreview() {
+        previewContext.clearRect(0, 0, preview.width, preview.height);
+        drawCat(previewContext, preview.width / 2, preview.height * .64, 105);
+      }
+
+      function chooseOption(group, attribute, value) {
+        document.querySelectorAll(`#${group} [data-${attribute}]`).forEach(button => {
+          button.setAttribute('aria-pressed', String(button.dataset[attribute] === value));
+        });
+        if (attribute === 'coat') selectedCoat = value;
+        else selectedAccessory = value;
+        updatePreview();
+      }
 
       function isInHole(x, y, radius) {
         return holes.some(hole =>
@@ -238,6 +420,8 @@
         for (let i = 0; i < 5; i++) spawnMouse();
         scoreLabel.textContent = score;
         timeLabel.textContent = seconds;
+        customizer.hidden = true;
+        resultPanel.hidden = true;
         overlay.hidden = true;
         running = true;
         lastFrame = performance.now();
@@ -245,12 +429,22 @@
 
       function endGame(fellInHole = false) {
         running = false;
-        title.textContent = fellInHole ? 'Oh non, Minou !' : 'Bravo, Minou !';
-        message.textContent = fellInHole
+        resultTitle.textContent = fellInHole ? 'Oh non, Minou !' : 'Bravo, Minou !';
+        resultMessage.textContent = fellInHole
           ? `Minou est tombé dans un trou ! La partie est terminée. Tu as attrapé ${score} souris.`
           : `Tu as attrapé ${score} souris${score > 1 ? 's' : ''} ! ${score >= best ? 'Nouveau record !' : `Ton record est de ${best}.`}`;
-        startButton.textContent = 'Rejouer';
+        customizer.hidden = true;
+        resultPanel.hidden = false;
         overlay.hidden = false;
+      }
+
+      function showCustomizer() {
+        resultPanel.hidden = true;
+        customizer.hidden = false;
+        title.textContent = 'Choisis ton chat';
+        message.textContent = 'Personnalise-le avant de partir à la chasse aux souris !';
+        overlay.hidden = false;
+        updatePreview();
       }
 
       function update(delta) {
@@ -407,14 +601,7 @@
           ctx.fillText('🐭', 0, 1);
           ctx.restore();
         }
-        ctx.save();
-        ctx.translate(cat.x, cat.y);
-        if (pointer && pointer.x < cat.x) ctx.scale(-1, 1);
-        ctx.font = `${cat.size}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('🐈‍⬛', 0, 2);
-        ctx.restore();
+        drawCat(ctx, cat.x, cat.y, cat.size, pointer && pointer.x < cat.x);
       }
 
       function frame(now) {
@@ -433,7 +620,14 @@
         };
       }
 
+      document.querySelectorAll('#coat-choices [data-coat]').forEach(button => {
+        button.addEventListener('click', () => chooseOption('coat-choices', 'coat', button.dataset.coat));
+      });
+      document.querySelectorAll('#accessory-choices [data-accessory]').forEach(button => {
+        button.addEventListener('click', () => chooseOption('accessory-choices', 'accessory', button.dataset.accessory));
+      });
       startButton.addEventListener('click', beginGame);
+      customizeAgainButton.addEventListener('click', showCustomizer);
       window.addEventListener('keydown', event => {
         const key = event.key.toLowerCase();
         if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', ' '].includes(key)) event.preventDefault();
@@ -449,6 +643,7 @@
       canvas.addEventListener('pointermove', event => {
         if (running && event.buttons) pointer = pointFromEvent(event);
       });
+      showCustomizer();
       requestAnimationFrame(frame);
     })();
   </script>
