@@ -194,9 +194,11 @@
               <p>Accessoire</p>
               <div class="choices" id="accessory-choices" role="group" aria-label="Accessoire">
                 <button class="choice" type="button" data-accessory="none" aria-pressed="true">Aucun</button>
-                <button class="choice" type="button" data-accessory="collar" aria-pressed="false">Collier bleu</button>
-                <button class="choice" type="button" data-accessory="bow" aria-pressed="false">Nœud rouge</button>
-                <button class="choice" type="button" data-accessory="flower" aria-pressed="false">Fleur</button>
+                <button class="choice" type="button" data-accessory="helmet" aria-pressed="false">Casque d’astronaute</button>
+                <button class="choice" type="button" data-accessory="bow" aria-pressed="false">Nœud rose</button>
+                <button class="choice" type="button" data-accessory="collar" aria-pressed="false">Collier rouge</button>
+                <button class="choice" type="button" data-accessory="headband" aria-pressed="false">Serre-tête oreilles</button>
+                <button class="choice" type="button" data-accessory="birthday" aria-pressed="false">Chapeau d’anniversaire</button>
               </div>
             </div>
             <button id="start" type="button">Jouer avec ce chat</button>
@@ -245,9 +247,11 @@
       };
       const accessories = {
         none: { name: 'Aucun' },
-        collar: { name: 'Collier bleu', color: '#4b9ed0' },
-        bow: { name: 'Nœud rouge', color: '#e65d64' },
-        flower: { name: 'Fleur', color: '#e77aaa' }
+        helmet: { name: 'Casque d’astronaute' },
+        bow: { name: 'Nœud rose', color: '#f08ab5' },
+        collar: { name: 'Collier rouge', color: '#d93645' },
+        headband: { name: 'Serre-tête oreilles' },
+        birthday: { name: 'Chapeau d’anniversaire' }
       };
       let selectedCoat = 'black';
       let selectedAccessory = 'none';
@@ -445,40 +449,134 @@
           target.arc(size * .205, size * .225, size * .015, 0, Math.PI * 2);
           target.fill();
         } else if (selectedAccessory === 'bow') {
-          target.fillStyle = accessories.bow.color;
-          target.strokeStyle = '#9b303a';
+          const ribbon = target.createLinearGradient(-size * .15, 0, size * .26, size * .12);
+          ribbon.addColorStop(0, '#d9578d');
+          ribbon.addColorStop(.5, accessories.bow.color);
+          ribbon.addColorStop(1, '#ffc2d8');
+          target.fillStyle = ribbon;
+          target.strokeStyle = '#bd527d';
           target.lineWidth = size * .012;
           target.beginPath();
-          target.moveTo(size * .02, size * .035);
-          target.quadraticCurveTo(-size * .1, -size * .035, -size * .17, -size * .005);
-          target.quadraticCurveTo(-size * .15, size * .1, size * .025, size * .08);
+          target.moveTo(size * .035, size * .07);
+          target.quadraticCurveTo(-size * .09, -size * .015, -size * .18, size * .025);
+          target.quadraticCurveTo(-size * .2, size * .11, -size * .1, size * .14);
+          target.quadraticCurveTo(-size * .035, size * .12, size * .035, size * .07);
           target.closePath();
-          target.moveTo(size * .06, size * .04);
-          target.quadraticCurveTo(size * .17, -size * .035, size * .26, -size * .005);
-          target.quadraticCurveTo(size * .23, size * .1, size * .045, size * .08);
+          target.moveTo(size * .045, size * .07);
+          target.quadraticCurveTo(size * .15, -size * .02, size * .26, size * .02);
+          target.quadraticCurveTo(size * .28, size * .1, size * .18, size * .14);
+          target.quadraticCurveTo(size * .1, size * .12, size * .045, size * .07);
           target.closePath();
           target.fill();
           target.stroke();
-          target.fillStyle = '#f07b7d';
+          target.strokeStyle = '#ffd2e2';
+          target.lineWidth = size * .012;
           target.beginPath();
-          target.arc(size * .035, size * .055, size * .045, 0, Math.PI * 2);
-          target.fill();
-        } else if (selectedAccessory === 'flower') {
-          target.fillStyle = '#4d8b50';
+          target.moveTo(-size * .13, size * .035);
+          target.quadraticCurveTo(-size * .08, size * .055, -size * .03, size * .09);
+          target.moveTo(size * .13, size * .09);
+          target.quadraticCurveTo(size * .19, size * .055, size * .235, size * .045);
+          target.stroke();
+          target.fillStyle = '#e26a9b';
           target.beginPath();
-          target.ellipse(size * .36, -size * .36, size * .055, size * .095, -.6, 0, Math.PI * 2);
+          target.arc(size * .04, size * .075, size * .05, 0, Math.PI * 2);
           target.fill();
-          for (let petal = 0; petal < 5; petal++) {
-            const angle = petal * Math.PI * 2 / 5;
+        } else if (selectedAccessory === 'headband') {
+          target.strokeStyle = '#7e354f';
+          target.lineWidth = size * .065;
+          target.beginPath();
+          target.moveTo(-size * .035, -size * .34);
+          target.quadraticCurveTo(size * .2, -size * .48, size * .44, -size * .31);
+          target.stroke();
+          target.strokeStyle = '#f2a0bc';
+          target.lineWidth = size * .035;
+          target.beginPath();
+          target.moveTo(-size * .035, -size * .35);
+          target.quadraticCurveTo(size * .2, -size * .49, size * .44, -size * .32);
+          target.stroke();
+          target.fillStyle = '#f2a0bc';
+          target.beginPath();
+          target.moveTo(size * .015, -size * .37);
+          target.lineTo(size * .035, -size * .72);
+          target.quadraticCurveTo(size * .16, -size * .55, size * .23, -size * .39);
+          target.closePath();
+          target.moveTo(size * .27, -size * .38);
+          target.lineTo(size * .43, -size * .68);
+          target.quadraticCurveTo(size * .47, -size * .48, size * .44, -size * .3);
+          target.closePath();
+          target.fill();
+          target.fillStyle = '#f8ccda';
+          target.beginPath();
+          target.moveTo(size * .07, -size * .42);
+          target.lineTo(size * .065, -size * .64);
+          target.lineTo(size * .16, -size * .41);
+          target.closePath();
+          target.moveTo(size * .32, -size * .41);
+          target.lineTo(size * .41, -size * .61);
+          target.lineTo(size * .4, -size * .4);
+          target.closePath();
+          target.fill();
+        } else if (selectedAccessory === 'birthday') {
+          const hat = target.createLinearGradient(0, -size * .95, size * .25, -size * .35);
+          hat.addColorStop(0, '#7454bd');
+          hat.addColorStop(.55, '#a67add');
+          hat.addColorStop(1, '#5e439a');
+          target.fillStyle = hat;
+          target.beginPath();
+          target.moveTo(size * .015, -size * .38);
+          target.quadraticCurveTo(size * .2, -size * .36, size * .4, -size * .34);
+          target.lineTo(size * .22, -size * .91);
+          target.closePath();
+          target.fill();
+          target.strokeStyle = '#f2d371';
+          target.lineWidth = size * .035;
+          target.beginPath();
+          target.moveTo(size * .055, -size * .4);
+          target.lineTo(size * .35, -size * .39);
+          target.stroke();
+          for (const stripe of [0.26, 0.48, 0.7]) {
+            const stripeY = -size * stripe;
+            const widthAtY = size * (0.4 - (0.91 - stripe) * .31);
+            target.fillStyle = stripe < .5 ? '#f3a5bd' : '#f5d66e';
             target.beginPath();
-            target.fillStyle = petal % 2 ? '#f5b2c7' : accessories.flower.color;
-            target.ellipse(size * .34 + Math.cos(angle) * size * .065, -size * .4 + Math.sin(angle) * size * .065, size * .045, size * .065, angle, 0, Math.PI * 2);
+            target.ellipse(size * .22, stripeY, widthAtY * .38, size * .035, -.28, 0, Math.PI * 2);
             target.fill();
           }
-          target.fillStyle = '#f2cc59';
+          target.fillStyle = '#fff0b0';
           target.beginPath();
-          target.arc(size * .34, -size * .4, size * .034, 0, Math.PI * 2);
+          target.arc(size * .22, -size * .94, size * .075, 0, Math.PI * 2);
           target.fill();
+          target.strokeStyle = '#fff4cf';
+          target.lineWidth = size * .025;
+          target.beginPath();
+          target.ellipse(size * .2, -size * .37, size * .23, size * .055, 0, 0, Math.PI * 2);
+          target.stroke();
+        } else if (selectedAccessory === 'helmet') {
+          target.fillStyle = 'rgba(125, 211, 235, .28)';
+          target.beginPath();
+          target.ellipse(size * .23, -size * .13, size * .365, size * .46, -.05, 0, Math.PI * 2);
+          target.fill();
+          target.strokeStyle = '#d8e6e9';
+          target.lineWidth = size * .045;
+          target.beginPath();
+          target.ellipse(size * .23, -size * .13, size * .365, size * .46, -.05, 0, Math.PI * 2);
+          target.stroke();
+          target.strokeStyle = '#8799a0';
+          target.lineWidth = size * .075;
+          target.beginPath();
+          target.ellipse(size * .23, size * .225, size * .3, size * .07, 0, 0, Math.PI);
+          target.stroke();
+          target.strokeStyle = '#f7ffff';
+          target.lineWidth = size * .035;
+          target.beginPath();
+          target.ellipse(size * .13, -size * .27, size * .1, size * .17, -.5, Math.PI * 1.1, Math.PI * 1.8);
+          target.stroke();
+          target.fillStyle = '#d5e0e2';
+          for (const side of [-1, 1]) {
+            target.beginPath();
+            target.arc(size * (.23 + side * .34), size * .13, size * .025, 0, Math.PI * 2);
+            target.fill();
+          }
         }
         target.restore();
       }
