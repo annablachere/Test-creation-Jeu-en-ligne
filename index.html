@@ -153,7 +153,7 @@
       <canvas id="field" width="960" height="540" aria-label="Déplace le chat pour attraper les souris"></canvas>
       <div class="overlay" id="overlay">
         <div class="card" role="dialog" aria-labelledby="message-title" aria-describedby="message-body">
-          <p class="mascot" aria-hidden="true">🐱</p>
+          <p class="mascot" aria-hidden="true">🐈‍⬛</p>
           <h2 id="message-title">Prêt à jouer ?</h2>
           <p id="message-body">Tu as 45 secondes pour attraper un maximum de souris. À toi de jouer !</p>
           <button id="start" type="button">C'est parti !</button>
@@ -183,6 +183,15 @@
       const mice = [];
       const holes = [
         { x: 65, y: 76 }, { x: 895, y: 88 }, { x: 72, y: 466 }, { x: 890, y: 450 }
+      ];
+      const flowers = [
+        { x: 150, y: 65, color: '#fff3d4' }, { x: 285, y: 125, color: '#f5a6a6' },
+        { x: 435, y: 55, color: '#fff3d4' }, { x: 600, y: 125, color: '#d9c5ff' },
+        { x: 760, y: 58, color: '#fff3d4' }, { x: 235, y: 235, color: '#d9c5ff' },
+        { x: 500, y: 210, color: '#f5a6a6' }, { x: 715, y: 260, color: '#fff3d4' },
+        { x: 150, y: 355, color: '#d9c5ff' }, { x: 345, y: 420, color: '#fff3d4' },
+        { x: 565, y: 380, color: '#f5a6a6' }, { x: 770, y: 425, color: '#d9c5ff' },
+        { x: 430, y: 495, color: '#fff3d4' }, { x: 700, y: 500, color: '#f5a6a6' }
       ];
       let score = 0;
       let best = Number(localStorage.getItem('minou-record') || 0);
@@ -260,8 +269,9 @@
             nextY += (pointer.y - cat.y) / distance * step;
           }
         }
-        nextX = Math.max(28, Math.min(width - 28, nextX));
-        nextY = Math.max(30, Math.min(height - 30, nextY));
+        const catMargin = cat.size * .5;
+        nextX = Math.max(catMargin, Math.min(width - catMargin, nextX));
+        nextY = Math.max(catMargin, Math.min(height - catMargin, nextY));
         moveAroundHoles(cat, nextX, nextY, cat.size * .42);
 
         for (const mouse of mice) {
@@ -284,10 +294,11 @@
             mouse.x = nextX;
             mouse.y = nextY;
           }
-          if (mouse.x < 20 || mouse.x > width - 20) mouse.angle = Math.PI - mouse.angle;
-          if (mouse.y < 20 || mouse.y > height - 20) mouse.angle = -mouse.angle;
-          mouse.x = Math.max(20, Math.min(width - 20, mouse.x));
-          mouse.y = Math.max(20, Math.min(height - 20, mouse.y));
+          const margin = mouse.size * .5;
+          if (mouse.x < margin || mouse.x > width - margin) mouse.angle = Math.PI - mouse.angle;
+          if (mouse.y < margin || mouse.y > height - margin) mouse.angle = -mouse.angle;
+          mouse.x = Math.max(margin, Math.min(width - margin, mouse.x));
+          mouse.y = Math.max(margin, Math.min(height - margin, mouse.y));
         }
 
         for (let i = mice.length - 1; i >= 0; i--) {
@@ -311,17 +322,57 @@
       }
 
       function draw() {
-        ctx.fillStyle = '#dcedc5';
+        const lawn = ctx.createLinearGradient(0, 0, width, height);
+        lawn.addColorStop(0, '#9bd477');
+        lawn.addColorStop(1, '#72b95d');
+        ctx.fillStyle = lawn;
         ctx.fillRect(0, 0, width, height);
-        ctx.strokeStyle = '#c9dfad';
-        ctx.lineWidth = 1;
-        for (let x = 24; x < width; x += 48) {
-          for (let y = 24; y < height; y += 48) {
+        ctx.fillStyle = '#ffffff0a';
+        for (let y = 0; y < height; y += 108) ctx.fillRect(0, y, width, 54);
+
+        for (let x = 18; x < width; x += 42) {
+          for (let y = 22; y < height; y += 38) {
+            const offset = (x * 3 + y * 7) % 13;
+            ctx.strokeStyle = (x + y) % 3 ? '#4f9c4c55' : '#d6f29a66';
+            ctx.lineWidth = 2;
             ctx.beginPath();
-            ctx.arc(x, y, 1.4, 0, Math.PI * 2);
+            ctx.moveTo(x + offset, y + 5);
+            ctx.quadraticCurveTo(x + offset - 3, y, x + offset - 2, y - 5);
+            ctx.moveTo(x + offset, y + 5);
+            ctx.quadraticCurveTo(x + offset + 4, y, x + offset + 5, y - 4);
             ctx.stroke();
           }
         }
+
+        ctx.fillStyle = '#a87548';
+        ctx.fillRect(0, 0, width, 10);
+        ctx.fillRect(0, height - 10, width, 10);
+        ctx.fillStyle = '#d6a66f';
+        for (let x = 18; x < width; x += 80) {
+          ctx.fillRect(x, 0, 8, 15);
+          ctx.fillRect(x, height - 15, 8, 15);
+        }
+
+        for (const flower of flowers) {
+          ctx.strokeStyle = '#4c984b';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(flower.x, flower.y + 5);
+          ctx.lineTo(flower.x, flower.y + 12);
+          ctx.stroke();
+          for (let petal = 0; petal < 5; petal++) {
+            const angle = petal * Math.PI * 2 / 5;
+            ctx.fillStyle = flower.color;
+            ctx.beginPath();
+            ctx.arc(flower.x + Math.cos(angle) * 4, flower.y + Math.sin(angle) * 4, 3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.fillStyle = '#e9b64f';
+          ctx.beginPath();
+          ctx.arc(flower.x, flower.y, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
         for (const hole of holes) {
           ctx.fillStyle = '#a9c790';
           ctx.beginPath();
@@ -348,7 +399,7 @@
         ctx.font = `${cat.size}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('🐈', 0, 2);
+        ctx.fillText('🐈‍⬛', 0, 2);
         ctx.restore();
       }
 
