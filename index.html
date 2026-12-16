@@ -182,7 +182,10 @@
       const cat = { x: width / 2, y: height / 2, size: 78, speed: 265 };
       const mice = [];
       const holes = [
-        { x: 65, y: 76 }, { x: 895, y: 88 }, { x: 72, y: 466 }, { x: 890, y: 450 }
+        { x: 72, y: 78, rx: 31, ry: 21 },
+        { x: 888, y: 82, rx: 31, ry: 21 },
+        { x: 76, y: 462, rx: 31, ry: 21 },
+        { x: 884, y: 454, rx: 31, ry: 21 }
       ];
       const flowers = [
         { x: 150, y: 65, color: '#fff3d4' }, { x: 285, y: 125, color: '#f5a6a6' },
@@ -204,13 +207,14 @@
 
       function isInHole(x, y, radius) {
         return holes.some(hole =>
-          ((x - hole.x) / (30 + radius)) ** 2 + ((y - hole.y) / (20 + radius)) ** 2 < 1
+          ((x - hole.x) / (hole.rx + radius)) ** 2 + ((y - hole.y) / (hole.ry + radius)) ** 2 < 1
         );
       }
 
-      function moveAroundHoles(entity, x, y, radius) {
-        if (!isInHole(x, entity.y, radius)) entity.x = x;
-        if (!isInHole(entity.x, y, radius)) entity.y = y;
+      function catFellInHole() {
+        return holes.some(hole =>
+          ((cat.x - hole.x) / (hole.rx * .72)) ** 2 + ((cat.y - hole.y) / (hole.ry * .72)) ** 2 < 1
+        );
       }
 
       function spawnMouse() {
@@ -239,10 +243,12 @@
         lastFrame = performance.now();
       }
 
-      function endGame() {
+      function endGame(fellInHole = false) {
         running = false;
-        title.textContent = 'Bravo, Minou !';
-        message.textContent = `Tu as attrapé ${score} souris${score > 1 ? 's' : ''} ! ${score >= best ? 'Nouveau record !' : `Ton record est de ${best}.`}`;
+        title.textContent = fellInHole ? 'Oh non, Minou !' : 'Bravo, Minou !';
+        message.textContent = fellInHole
+          ? `Minou est tombé dans un trou ! La partie est terminée. Tu as attrapé ${score} souris.`
+          : `Tu as attrapé ${score} souris${score > 1 ? 's' : ''} ! ${score >= best ? 'Nouveau record !' : `Ton record est de ${best}.`}`;
         startButton.textContent = 'Rejouer';
         overlay.hidden = false;
       }
@@ -272,7 +278,12 @@
         const catMargin = cat.size * .5;
         nextX = Math.max(catMargin, Math.min(width - catMargin, nextX));
         nextY = Math.max(catMargin, Math.min(height - catMargin, nextY));
-        moveAroundHoles(cat, nextX, nextY, cat.size * .42);
+        cat.x = nextX;
+        cat.y = nextY;
+        if (catFellInHole()) {
+          endGame(true);
+          return;
+        }
 
         for (const mouse of mice) {
           const away = Math.atan2(mouse.y - cat.y, mouse.x - cat.x);
@@ -372,15 +383,18 @@
           ctx.arc(flower.x, flower.y, 2.2, 0, Math.PI * 2);
           ctx.fill();
         }
-
         for (const hole of holes) {
           ctx.fillStyle = '#a9c790';
           ctx.beginPath();
-          ctx.ellipse(hole.x, hole.y, 30, 20, -.18, 0, Math.PI * 2);
+          ctx.ellipse(hole.x, hole.y, hole.rx + 10, hole.ry + 8, -.18, 0, Math.PI * 2);
           ctx.fill();
-          ctx.fillStyle = '#6e845e';
+          ctx.fillStyle = '#75543a';
           ctx.beginPath();
-          ctx.ellipse(hole.x, hole.y, 21, 12, -.18, 0, Math.PI * 2);
+          ctx.ellipse(hole.x, hole.y, hole.rx, hole.ry, -.18, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#202b20';
+          ctx.beginPath();
+          ctx.ellipse(hole.x, hole.y, hole.rx * .72, hole.ry * .72, -.18, 0, Math.PI * 2);
           ctx.fill();
         }
         for (const mouse of mice) {
