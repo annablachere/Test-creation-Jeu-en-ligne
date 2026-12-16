@@ -238,10 +238,10 @@
       const keys = new Set();
       const cat = { x: width / 2, y: height / 2, size: 78, speed: 265 };
       const coats = {
-        black: { name: 'Noir', color: '#292831', marking: '#454550' },
-        ginger: { name: 'Roux', color: '#d88442', marking: '#f0b76d' },
-        gray: { name: 'Gris', color: '#92979d', marking: '#c4c9cc' },
-        cream: { name: 'Crème', color: '#ead6ac', marking: '#fff0d0' }
+        black: { name: 'Noir', color: '#292831', marking: '#454550', shadow: '#17171d' },
+        ginger: { name: 'Roux', color: '#d88442', marking: '#f0b76d', shadow: '#9c542b' },
+        gray: { name: 'Gris', color: '#92979d', marking: '#c4c9cc', shadow: '#555b65' },
+        cream: { name: 'Crème', color: '#ead6ac', marking: '#fff0d0', shadow: '#a78c64' }
       };
       const accessories = {
         none: { name: 'Aucun' },
@@ -286,88 +286,198 @@
         target.translate(x, y);
         if (flipped) target.scale(-1, 1);
         target.lineCap = 'round';
+        target.lineJoin = 'round';
 
-        target.strokeStyle = coat.color;
-        target.lineWidth = size * .12;
+        const fur = target.createLinearGradient(-size * .35, -size * .5, size * .4, size * .4);
+        fur.addColorStop(0, coat.marking);
+        fur.addColorStop(.4, coat.color);
+        fur.addColorStop(1, coat.shadow);
+
+        target.strokeStyle = fur;
+        target.lineWidth = size * .105;
         target.beginPath();
-        target.moveTo(-size * .24, size * .18);
-        target.bezierCurveTo(-size * .55, size * .28, -size * .54, -size * .12, -size * .34, -size * .17);
+        target.moveTo(-size * .23, size * .18);
+        target.bezierCurveTo(-size * .53, size * .28, -size * .52, -size * .2, -size * .31, -size * .21);
         target.stroke();
 
-        target.fillStyle = coat.color;
+        target.fillStyle = fur;
         target.beginPath();
-        target.ellipse(0, size * .17, size * .37, size * .27, 0, 0, Math.PI * 2);
-        target.fill();
-        target.beginPath();
-        target.arc(size * .17, -size * .08, size * .29, 0, Math.PI * 2);
-        target.fill();
-
-        target.beginPath();
-        target.moveTo(-size * .08, -size * .27);
-        target.lineTo(-size * .02, -size * .54);
-        target.lineTo(size * .12, -size * .29);
-        target.closePath();
-        target.moveTo(size * .2, -size * .29);
-        target.lineTo(size * .38, -size * .51);
-        target.lineTo(size * .43, -size * .16);
+        target.moveTo(-size * .34, size * .25);
+        target.bezierCurveTo(-size * .39, size * .02, -size * .25, -size * .14, -size * .04, -size * .13);
+        target.bezierCurveTo(size * .12, -size * .12, size * .16, -size * .02, size * .3, size * .03);
+        target.bezierCurveTo(size * .45, size * .1, size * .4, size * .3, size * .26, size * .34);
+        target.lineTo(-size * .23, size * .34);
         target.closePath();
         target.fill();
 
         target.fillStyle = coat.marking;
         target.beginPath();
-        target.moveTo(-size * .015, -size * .32);
-        target.lineTo(size * .005, -size * .47);
-        target.lineTo(size * .08, -size * .31);
-        target.closePath();
-        target.moveTo(size * .26, -size * .3);
-        target.lineTo(size * .36, -size * .43);
-        target.lineTo(size * .38, -size * .22);
+        target.ellipse(-size * .02, size * .22, size * .18, size * .12, -.18, 0, Math.PI * 2);
+        target.fill();
+        target.fillStyle = fur;
+        target.beginPath();
+        target.ellipse(size * .06, size * .32, size * .09, size * .15, -.08, 0, Math.PI * 2);
+        target.ellipse(size * .27, size * .31, size * .075, size * .14, .08, 0, Math.PI * 2);
+        target.fill();
+        target.fillStyle = coat.marking;
+        target.beginPath();
+        target.ellipse(size * .06, size * .43, size * .105, size * .045, 0, 0, Math.PI * 2);
+        target.ellipse(size * .27, size * .42, size * .09, size * .045, 0, 0, Math.PI * 2);
+        target.fill();
+
+        const bib = target.createLinearGradient(size * .08, -size * .03, size * .28, size * .3);
+        bib.addColorStop(0, '#fff3dc');
+        bib.addColorStop(1, '#c9b99e');
+        target.fillStyle = bib;
+        target.beginPath();
+        target.moveTo(size * .02, -size * .035);
+        target.quadraticCurveTo(size * .16, size * .015, size * .34, size * .05);
+        target.lineTo(size * .26, size * .25);
+        target.quadraticCurveTo(size * .13, size * .27, size * .04, size * .22);
         target.closePath();
         target.fill();
 
-        target.fillStyle = '#f4e3bf';
+        target.fillStyle = fur;
         target.beginPath();
-        target.ellipse(size * .33, size * .01, size * .14, size * .09, 0, 0, Math.PI * 2);
+        target.moveTo(-size * .03, -size * .32);
+        target.quadraticCurveTo(-size * .02, -size * .43, size * .015, -size * .59);
+        target.quadraticCurveTo(size * .15, -size * .5, size * .24, -size * .34);
+        target.quadraticCurveTo(size * .39, -size * .43, size * .48, -size * .55);
+        target.quadraticCurveTo(size * .51, -size * .35, size * .46, -size * .16);
+        target.closePath();
         target.fill();
-        target.fillStyle = '#94d6a2';
+
+        target.fillStyle = '#b96f79';
         target.beginPath();
-        target.ellipse(size * .24, -size * .11, size * .025, size * .045, 0, 0, Math.PI * 2);
-        target.ellipse(size * .39, -size * .11, size * .025, size * .045, 0, 0, Math.PI * 2);
+        target.moveTo(size * .015, -size * .4);
+        target.lineTo(size * .025, -size * .53);
+        target.lineTo(size * .13, -size * .36);
+        target.closePath();
+        target.moveTo(size * .32, -size * .36);
+        target.lineTo(size * .455, -size * .49);
+        target.lineTo(size * .43, -size * .28);
+        target.closePath();
+        target.fill();
+
+        const face = target.createRadialGradient(size * .15, -size * .29, size * .025, size * .24, -size * .12, size * .31);
+        face.addColorStop(0, coat.marking);
+        face.addColorStop(1, coat.color);
+        target.fillStyle = face;
+        target.beginPath();
+        target.ellipse(size * .23, -size * .16, size * .29, size * .285, -.08, 0, Math.PI * 2);
+        target.fill();
+
+        target.fillStyle = '#f5ead9';
+        target.beginPath();
+        target.ellipse(size * .38, -size * .035, size * .15, size * .095, .08, 0, Math.PI * 2);
+        target.ellipse(size * .2, -size * .025, size * .115, size * .075, -.12, 0, Math.PI * 2);
+        target.fill();
+        target.fillStyle = '#a8cf8e';
+        target.beginPath();
+        target.ellipse(size * .16, -size * .19, size * .027, size * .052, -.12, 0, Math.PI * 2);
+        target.ellipse(size * .34, -size * .19, size * .027, size * .052, .12, 0, Math.PI * 2);
         target.fill();
         target.fillStyle = '#30272a';
         target.beginPath();
-        target.arc(size * .34, size * .005, size * .022, 0, Math.PI * 2);
+        target.ellipse(size * .16, -size * .19, size * .012, size * .04, -.12, 0, Math.PI * 2);
+        target.ellipse(size * .34, -size * .19, size * .012, size * .04, .12, 0, Math.PI * 2);
+        target.fill();
+        target.fillStyle = '#fff';
+        target.beginPath();
+        target.arc(size * .15, -size * .21, size * .009, 0, Math.PI * 2);
+        target.arc(size * .33, -size * .21, size * .009, 0, Math.PI * 2);
         target.fill();
 
-        if (selectedAccessory === 'collar') {
-          target.strokeStyle = accessories.collar.color;
-          target.lineWidth = size * .08;
+        target.fillStyle = '#d78d91';
+        target.beginPath();
+        target.moveTo(size * .27, -size * .065);
+        target.lineTo(size * .32, -size * .035);
+        target.lineTo(size * .27, -size * .005);
+        target.closePath();
+        target.fill();
+        target.strokeStyle = '#544044';
+        target.lineWidth = size * .012;
+        target.beginPath();
+        target.moveTo(size * .27, -size * .005);
+        target.quadraticCurveTo(size * .25, size * .04, size * .21, size * .025);
+        target.moveTo(size * .27, -size * .005);
+        target.quadraticCurveTo(size * .31, size * .04, size * .34, size * .02);
+        target.stroke();
+
+        target.strokeStyle = selectedCoat === 'black' ? '#d9d4ce' : '#645d57';
+        target.lineWidth = size * .009;
+        for (const direction of [-1, 1]) {
           target.beginPath();
-          target.arc(size * .12, size * .08, size * .22, .15, Math.PI - .15);
+          target.moveTo(size * .3, size * .005);
+          target.lineTo(size * .51, size * .015 + direction * size * .08);
+          target.moveTo(size * .29, size * .03);
+          target.lineTo(size * .49, size * .1 + direction * size * .06);
           target.stroke();
+        }
+
+        target.strokeStyle = coat.marking;
+        target.lineWidth = size * .018;
+        for (let tuft = 0; tuft < 5; tuft++) {
+          const stripeX = -size * .24 + tuft * size * .095;
+          target.beginPath();
+          target.moveTo(stripeX, size * .015);
+          target.quadraticCurveTo(stripeX - size * .025, size * .12, stripeX + size * .005, size * .19);
+          target.stroke();
+        }
+
+        if (selectedAccessory === 'collar') {
+          target.strokeStyle = '#174d79';
+          target.lineWidth = size * .095;
+          target.beginPath();
+          target.arc(size * .08, size * .025, size * .225, .12, Math.PI - .12);
+          target.stroke();
+          target.strokeStyle = accessories.collar.color;
+          target.lineWidth = size * .065;
+          target.beginPath();
+          target.arc(size * .08, size * .025, size * .225, .12, Math.PI - .12);
+          target.stroke();
+          target.fillStyle = '#e6c45f';
+          target.beginPath();
+          target.roundRect(size * .16, size * .19, size * .09, size * .12, size * .025);
+          target.fill();
+          target.fillStyle = '#f5d875';
+          target.beginPath();
+          target.arc(size * .205, size * .225, size * .015, 0, Math.PI * 2);
+          target.fill();
         } else if (selectedAccessory === 'bow') {
           target.fillStyle = accessories.bow.color;
+          target.strokeStyle = '#9b303a';
+          target.lineWidth = size * .012;
           target.beginPath();
-          target.moveTo(size * .38, -size * .29);
-          target.lineTo(size * .51, -size * .38);
-          target.lineTo(size * .49, -size * .23);
+          target.moveTo(size * .02, size * .035);
+          target.quadraticCurveTo(-size * .1, -size * .035, -size * .17, -size * .005);
+          target.quadraticCurveTo(-size * .15, size * .1, size * .025, size * .08);
           target.closePath();
-          target.moveTo(size * .38, -size * .29);
-          target.lineTo(size * .27, -size * .39);
-          target.lineTo(size * .28, -size * .23);
+          target.moveTo(size * .06, size * .04);
+          target.quadraticCurveTo(size * .17, -size * .035, size * .26, -size * .005);
+          target.quadraticCurveTo(size * .23, size * .1, size * .045, size * .08);
           target.closePath();
           target.fill();
+          target.stroke();
+          target.fillStyle = '#f07b7d';
+          target.beginPath();
+          target.arc(size * .035, size * .055, size * .045, 0, Math.PI * 2);
+          target.fill();
         } else if (selectedAccessory === 'flower') {
-          target.fillStyle = accessories.flower.color;
+          target.fillStyle = '#4d8b50';
+          target.beginPath();
+          target.ellipse(size * .36, -size * .36, size * .055, size * .095, -.6, 0, Math.PI * 2);
+          target.fill();
           for (let petal = 0; petal < 5; petal++) {
             const angle = petal * Math.PI * 2 / 5;
             target.beginPath();
-            target.arc(size * .34 + Math.cos(angle) * size * .07, -size * .37 + Math.sin(angle) * size * .07, size * .055, 0, Math.PI * 2);
+            target.fillStyle = petal % 2 ? '#f5b2c7' : accessories.flower.color;
+            target.ellipse(size * .34 + Math.cos(angle) * size * .065, -size * .4 + Math.sin(angle) * size * .065, size * .045, size * .065, angle, 0, Math.PI * 2);
             target.fill();
           }
           target.fillStyle = '#f2cc59';
           target.beginPath();
-          target.arc(size * .34, -size * .37, size * .035, 0, Math.PI * 2);
+          target.arc(size * .34, -size * .4, size * .034, 0, Math.PI * 2);
           target.fill();
         }
         target.restore();
